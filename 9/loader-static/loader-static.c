@@ -25,6 +25,7 @@ void execve_(const char *file, char *argv[], char *envp[]) {
   Elf64_Ehdr *h = mmap(NULL, 4096, PROT_READ, MAP_PRIVATE, fd, 0);
   assert(h != MAP_FAILED);
   assert(h->e_type == ET_EXEC && h->e_machine == EM_X86_64);
+  printf("e_entry is 0x%08lx\n", h->e_entry);
 
   Elf64_Phdr *pht = (Elf64_Phdr *)((char *)h + h->e_phoff);
   for (int i = 0; i < h->e_phnum; i++) {
@@ -41,6 +42,7 @@ void execve_(const char *file, char *argv[], char *envp[]) {
       if (p->p_flags & PF_R) prot |= PROT_READ;
       if (p->p_flags & PF_W) prot |= PROT_WRITE;
       if (p->p_flags & PF_X) prot |= PROT_EXEC;
+      prot |= PROT_WRITE;
 
       // Memory map size
       size_t map_sz = p->p_filesz + (p->p_vaddr % p->p_align);
@@ -92,7 +94,9 @@ void execve_(const char *file, char *argv[], char *envp[]) {
   push(sp, intptr_t, 0);
   push(sp, Elf64_auxv_t, { .a_type = AT_RANDOM, .a_un.a_val = (uintptr_t)rnd } );
   push(sp, Elf64_auxv_t, { .a_type = AT_NULL } );
-
+    
+  sp_exec = (void *)((uintptr_t)sp_exec & ~0xFUL);
+  
   asm volatile(
     "mov $0, %%rdx;" // required by ABI
     "mov %0, %%rsp;"
