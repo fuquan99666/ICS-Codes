@@ -3,3 +3,5 @@ rusage
 loader
 minimal
 tmp
+loop
+gc
