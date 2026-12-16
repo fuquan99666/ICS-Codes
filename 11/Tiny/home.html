@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Big Web Server</title>
+</head>
+<body>
+    <h1>Big Web Server</h1>
+    <p>基于 Tiny 扩展的并发 Web 服务器，支持静态页面、CGI 和 HTTP 代理。</p>
+    <h2>CGI 服务</h2>
+    <ul>
+        <li><a href="/cgi-bin/adder?20&amp;22">加法计算：20 + 22</a></li>
+        <li><a href="/cgi-bin/hello">Hello CGI</a></li>
+        <li><a href="/cgi-bin/info">服务器信息 CGI</a></li>
+    </ul>
+    <h2>代理</h2>
+    <p>通过 HTTP 代理客户端访问外部 HTTP URL；例如将浏览器代理设置为本服务器地址和端口。</p>
+</body>
+</html>

@@ -6,6 +6,12 @@
 
 void echo(int connfd);
 
+void sigchld_handler(int sig)
+{
+	while (waitpid(-1, 0, WNOHANG) > 0);
+	return;
+}
+
 int main(int argc, char **argv) 
 {
     int listenfd, connfd;
@@ -18,9 +24,10 @@ int main(int argc, char **argv)
 	    exit(0);
     }
 
+		Signal(SIGCHLD, sigchld_handler);
     listenfd = Open_listenfd(argv[1]);
     while (1) {
-	    clientlen = sizeof(struct sockaddr_storage); 
+		    clientlen = sizeof(struct sockaddr_storage); 
 
         // use Fork to create a new process for each client connection 
         // A parallel server !
@@ -29,6 +36,7 @@ int main(int argc, char **argv)
         pid_t pid = Fork();
         if (pid == 0) {
             // child process
+						Close(listenfd);
             Getnameinfo((SA *) &clientaddr, clientlen, client_hostname, MAXLINE, 
                         client_port, MAXLINE, 0);
             printf("Connected to (%s, %s)\n", client_hostname, client_port);
@@ -37,6 +45,7 @@ int main(int argc, char **argv)
             exit(0);
 
         } 
+				Close(connfd);
     }
     exit(0);
 }
