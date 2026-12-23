@@ -1,13 +1,30 @@
-.PHONY: select clean
+CC := gcc
+CFLAGS := -Wall -Wextra -g -O2
+CPPFLAGS := -I../include/
 
-select: select.c echo.c
-	gcc -I ../include/ -o select select.c echo.c ../help/csapp.c
+CSAPP := ../help/csapp.c
 
-echoservers: echoservers.c 
-	gcc -I ../include/ -o echoservers echoservers.c ../help/csapp.c
+.PHONY: all clean
 
-echoservert: echoservert.c echo.c
-	gcc -I ../include/ -o echoservert echoservert.c echo.c ../help/csapp.c
+all: select echoservers echoservert volatile.o badcnt pvcnt
+
+select: select.c echo.c $(CSAPP)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $^
+
+echoservers: echoservers.c $(CSAPP)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $^
+
+echoservert: echoservert.c echo.c $(CSAPP)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -pthread -o $@ $^
+
+volatile.o: volatile.c
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+badcnt: badcnt.c $(CSAPP)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $^
+
+pvcnt: pvcnt.c $(CSAPP)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -pthread -o $@ $^
 
 clean:
-	rm -rf select echoservers echoservert
+	rm -f select echoservers echoservert volatile.o badcnt pvcnt
